@@ -2,6 +2,35 @@
 @import './lib/styles/tokens.generated.css';
 @plugin '@iconify/tailwind4';
 
+@keyframes view-transition-fade-out {
+  to {
+    opacity: 0;
+  }
+}
+
+@keyframes view-transition-fade-in {
+  from {
+    opacity: 0;
+  }
+}
+
+::view-transition-old(root) {
+  animation: view-transition-fade-out var(--motion-duration-standard) ease-out both;
+  mix-blend-mode: plus-lighter;
+}
+
+::view-transition-new(root) {
+  animation: view-transition-fade-in var(--motion-duration-standard) ease-out both;
+  mix-blend-mode: plus-lighter;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-old(root),
+  ::view-transition-new(root) {
+    animation-duration: 0s;
+  }
+}
+
 @layer base {
   :root {
     color-scheme: light;

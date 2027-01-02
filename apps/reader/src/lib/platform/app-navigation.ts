@@ -33,7 +33,7 @@ const replaceRoute = async (path: string): Promise<void> => {
   await goto(path, { replace: true, state: { depth: currentDepth() } });
 };
 
-const resetHistoryTo = async (path: string): Promise<void> => {
+const performHistoryReset = async (path: string): Promise<void> => {
   const depth = currentDepth();
 
   if (depth > 0) {
@@ -50,6 +50,21 @@ const resetHistoryTo = async (path: string): Promise<void> => {
   }
 
   await goto(path, { replace: true, state: { depth: 0 } });
+};
+
+const resetHistoryTo = async (
+  path: string,
+  options: { readonly transition: boolean },
+): Promise<void> => {
+  if (!options.transition || typeof document.startViewTransition !== 'function') {
+    await performHistoryReset(path);
+    return;
+  }
+
+  // Hold the outgoing screen while the reset passes through the previous auth route.
+  const transition = document.startViewTransition(() => performHistoryReset(path));
+
+  await transition.updateCallbackDone;
 };
 
 const runNavigationAction = async (action: NavigationAction): Promise<void> => {
@@ -70,7 +85,7 @@ const runNavigationAction = async (action: NavigationAction): Promise<void> => {
       return;
     }
     case 'reset': {
-      await resetHistoryTo(action.path);
+      await resetHistoryTo(action.path, { transition: action.transition });
     }
   }
 };

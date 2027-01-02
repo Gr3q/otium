@@ -177,7 +177,7 @@ Top bar of Feed/Later/Favourites/Dismissed/Source view (mirrored in Feed control
 ## Feedback, loading, empty, and error states
 
 ### Global feedback rules
-Optimistic/instant UI; failures roll back with plain message; snackbar removals with Undo (~6s, live region, one at a time; recovery Dismissed/re-star). Copy: "Dismissed · Undo", "Restored · Undo", "Removed from favourites · Undo", "Saved to Later · Undo", "Removed from Later · Undo". Inline errors near failed control; toasts brief failure.
+Optimistic/instant UI; failures roll back with plain message; snackbar removals with Undo (~6s, live region, one at a time; recovery Dismissed/re-star). Copy: "Dismissed · Undo", "Restored · Undo", "Removed from favourites · Undo", "Saved to Later · Undo", "Removed from Later · Undo". Inline errors near failed control; toasts brief failure. Automatic, non-user-initiated, or delayed responses transition calmly without flashing intermediate screens.
 
 ### Refresh feedback
 Only explicit refresh Feed/Source. Busy control + live "Refreshing…", existing cards stay. New at top insert calmly/announce "New articles"; scrolled away → text pill "New articles" (no number) scrolls top. Zero new → transient "Up to date" (~2–3s, live region; no timestamp/freshness marker). Failure with cache → persistent banner "Couldn't refresh. Showing saved articles." + Try again; no cache normal error. Offline keeps banner/cached cards and explains failure. Action-result feedback allowed; ambient/persistent freshness (last-updated, new-since-visit, icon dots) forbidden.

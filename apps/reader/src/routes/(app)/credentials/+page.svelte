@@ -1,6 +1,7 @@
 <script lang="ts">
   import { onMount } from 'svelte';
   import { useAuthFlow } from '../../../lib/auth/auth-flow-context';
+  import type { CredentialsState } from '../../../lib/auth/auth-flow-types';
   import type { CredentialValues } from '../../../lib/auth/types';
   import AuthScreen from '../../../lib/components/auth/auth-screen.svelte';
   import CredentialsForm from '../../../lib/components/auth/credentials-form.svelte';
@@ -9,7 +10,15 @@
   import { applyAuthEvent, replaceRoute } from '../../../lib/platform/app-navigation';
 
   const flow = useAuthFlow();
-  const credentials = $derived(flow.credentials);
+  // Keep the last rendered form while sign-in clears flow state so the transition captures it.
+  let lastCredentials = $state<CredentialsState>();
+  const credentials = $derived(flow.credentials ?? lastCredentials);
+
+  $effect(() => {
+    if (flow.credentials !== undefined) {
+      lastCredentials = flow.credentials;
+    }
+  });
 
   const backLabel = $derived(
     flow.authContext?.serviceId === 'local' ? $i18n.t('common.back') : undefined,

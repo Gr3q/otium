@@ -6,7 +6,7 @@ type NavigationAction =
   | { readonly type: 'push'; readonly path: string }
   | { readonly type: 'replace'; readonly path: string }
   | { readonly type: 'back'; readonly steps: number }
-  | { readonly type: 'reset'; readonly path: string };
+  | { readonly type: 'reset'; readonly path: string; readonly transition: boolean };
 
 const SHELL_RETURN_STEPS = 2;
 
@@ -32,7 +32,7 @@ const planMessageNavigation = (currentPath: string): NavigationAction => {
   }
 
   if (isReaderPath(currentPath)) {
-    return { path: AUTH_PATHS.message, type: 'reset' };
+    return { path: AUTH_PATHS.message, transition: true, type: 'reset' };
   }
 
   if (currentPath === AUTH_PATHS.connect) {
@@ -62,7 +62,7 @@ const planConnectNavigation = (
   }
 
   if (navigation === 'reset') {
-    return { path: AUTH_PATHS.connect, type: 'reset' };
+    return { path: AUTH_PATHS.connect, transition: false, type: 'reset' };
   }
 
   return { path: AUTH_PATHS.connect, type: 'replace' };
@@ -83,12 +83,19 @@ const planAuthNavigation = (event: AuthEvent, currentPath: string): NavigationAc
       return planMessageNavigation(currentPath);
     }
     case 'signed-in': {
-      return { path: READER_TAB_PATHS.feed, type: 'reset' };
+      return {
+        path: READER_TAB_PATHS.feed,
+        transition:
+          currentPath === AUTH_PATHS.redirect ||
+          currentPath === AUTH_PATHS.credentials ||
+          currentPath === AUTH_PATHS.accounts,
+        type: 'reset',
+      };
     }
     case 'accounts': {
       return event.navigation === 'back'
         ? { steps: 1, type: 'back' }
-        : { path: AUTH_PATHS.accounts, type: 'reset' };
+        : { path: AUTH_PATHS.accounts, transition: false, type: 'reset' };
     }
     case 'connect': {
       return planConnectNavigation(event.navigation);
@@ -96,6 +103,7 @@ const planAuthNavigation = (event: AuthEvent, currentPath: string): NavigationAc
     case 'signed-out': {
       return {
         path: event.destination === 'accounts' ? AUTH_PATHS.accounts : AUTH_PATHS.connect,
+        transition: false,
         type: 'reset',
       };
     }

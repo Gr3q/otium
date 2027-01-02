@@ -68,6 +68,12 @@ Platform/framework-agnostic visual requirements for CalmColumn: tone, colour, th
 | VIS-23 | P0 | System surfaces match theme: status bar, safe areas, keyboard-avoiding sheets, app window title/theme colour, offline banner, empty/error states. Article images responsive max-width, stable layout while loading, calm fallback; missing favicon → monochrome initial. |
 | VIS-24 | P0 | State changes never shift layout: pending, selected, status, helper, and error feedback update in place or within reserved space; cards, rows, and controls keep stable dimensions unless the reader explicitly expands/collapses content or removes an item. |
 
+### Automatic and delayed responses
+
+| ID | Priority | Requirement |
+| --- | --- | --- |
+| VIS-25 | P0 | Automatic, non-user-initiated, or delayed UI responses must transition calmly and must not appear or vanish abruptly or paint intermediate screens; flashes during these responses are defects. This includes auth completion after browser handoff or an async wait. Other transitions remain governed by VIS-16. |
+
 ## Iconography
 
 - **Family:** Phosphor Icons is the single monochrome line-icon family for app chrome and controls. Use the family's regular outline glyph by default; do not mix custom or third-party icon shapes.

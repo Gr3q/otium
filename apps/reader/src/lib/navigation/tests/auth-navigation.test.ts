@@ -44,9 +44,30 @@ test('auth screens push forward and replace the current failure screen', () => {
   });
 });
 
-test('sign-in, sign-out, and account changes reset to one root entry', () => {
+test('delayed auth completions reset with a view transition', () => {
+  expect(planAuthNavigation({ kind: 'signed-in' }, AUTH_PATHS.redirect)).toEqual({
+    path: READER_TAB_PATHS.feed,
+    transition: true,
+    type: 'reset',
+  });
+
   expect(planAuthNavigation({ kind: 'signed-in' }, AUTH_PATHS.credentials)).toEqual({
     path: READER_TAB_PATHS.feed,
+    transition: true,
+    type: 'reset',
+  });
+
+  expect(planAuthNavigation({ kind: 'signed-in' }, AUTH_PATHS.accounts)).toEqual({
+    path: READER_TAB_PATHS.feed,
+    transition: true,
+    type: 'reset',
+  });
+});
+
+test('immediate user-initiated resets keep direct navigation', () => {
+  expect(planAuthNavigation({ kind: 'signed-in' }, AUTH_PATHS.connect)).toEqual({
+    path: READER_TAB_PATHS.feed,
+    transition: false,
     type: 'reset',
   });
 
@@ -54,6 +75,7 @@ test('sign-in, sign-out, and account changes reset to one root entry', () => {
     planAuthNavigation({ destination: 'accounts', kind: 'signed-out' }, READER_TAB_PATHS.later),
   ).toEqual({
     path: AUTH_PATHS.accounts,
+    transition: false,
     type: 'reset',
   });
 
@@ -61,6 +83,21 @@ test('sign-in, sign-out, and account changes reset to one root entry', () => {
     planAuthNavigation({ destination: 'connect', kind: 'signed-out' }, READER_TAB_PATHS.feed),
   ).toEqual({
     path: AUTH_PATHS.connect,
+    transition: false,
+    type: 'reset',
+  });
+
+  expect(
+    planAuthNavigation({ kind: 'accounts', navigation: 'reset' }, AUTH_PATHS.credentials),
+  ).toEqual({
+    path: AUTH_PATHS.accounts,
+    transition: false,
+    type: 'reset',
+  });
+
+  expect(planAuthNavigation({ kind: 'connect', navigation: 'reset' }, AUTH_PATHS.connect)).toEqual({
+    path: AUTH_PATHS.connect,
+    transition: false,
     type: 'reset',
   });
 });
@@ -84,18 +121,12 @@ test('server-change and cancellation transitions return or replace as needed', (
     steps: 1,
     type: 'back',
   });
-
-  expect(
-    planAuthNavigation({ kind: 'accounts', navigation: 'reset' }, AUTH_PATHS.credentials),
-  ).toEqual({
-    path: AUTH_PATHS.accounts,
-    type: 'reset',
-  });
 });
 
 test('failed sign-out from a reader tab resets to the message screen', () => {
   expect(planAuthNavigation({ kind: 'message' }, READER_TAB_PATHS.feed)).toEqual({
     path: AUTH_PATHS.message,
+    transition: true,
     type: 'reset',
   });
 });
